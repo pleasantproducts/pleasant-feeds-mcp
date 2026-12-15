@@ -1,5 +1,7 @@
 # Pleasant Feeds — Hosted U.S. Public-Record MCP Servers
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-pleasantproducts-pleasant-feeds-mcp-38be174f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-pleasantproducts-pleasant-feeds-mcp-38be174f)
+
 Live, read-only **Streamable HTTP Model Context Protocol (MCP)** endpoints serving normalized U.S. federal, state, and municipal commercial public-record filings. **Zero API key required** for public search, territory coverage, and sample tools.
 
 Operated by **Pleasant Products LLC** (`1500 N Grant St #11412, Denver, CO 80203`).
