@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "new-clinic-feed": {
+      "url": "https://newclinicfeed.com/mcp"
+    },
+    "seasonal-hire-feed": {
+      "url": "https://seasonalhirefeed.com/mcp"
+    },
+    "care-facility-feed": {
+      "url": "https://carefacilityfeed.com/mcp"
+    },
+    "building-asset-feed": {
+      "url": "https://buildingassetfeed.com/mcp"
+    },
+    "site-plan-feed": {
+      "url": "https://siteplanfeed.com/mcp"
+    },
+    "new-storefront-feed": {
+      "url": "https://newstorefrontfeed.com/mcp"
+    },
+    "operating-raise-feed": {
+      "url": "https://operatingraisefeed.com/mcp"
+    }
+  }
+}
