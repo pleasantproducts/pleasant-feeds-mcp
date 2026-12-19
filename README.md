@@ -1,87 +1,100 @@
-# Pleasant Feeds — Hosted U.S. Public-Record MCP Servers
+# Pleasant Feeds MCP Server (`pleasant-feeds-mcp`)
 
-Live, read-only **Streamable HTTP Model Context Protocol (MCP)** endpoints serving normalized U.S. federal, state, and municipal commercial public-record filings. **Zero API key required** for public search, territory coverage, and sample tools.
+Open-source, zero-dependency Python **stdio Model Context Protocol (MCP) server** (`server.py`) and Docker container (`Dockerfile`) that connects any local MCP client (Claude Desktop, Cursor, Windsurf, Cline, Zed) to Pleasant Products LLC's live U.S. public-record commercial filing feeds across 7 verticals.
 
-Operated by **Pleasant Products LLC** (`1500 N Grant St #11412, Denver, CO 80203`).
-
----
-
-## Live Hosted MCP Endpoints (7 Verticals)
-
-| Vertical | Hosted MCP Endpoint | Registry Manifest | Public Sources | Coverage |
-|---|---|---|---|---|
-| **New Clinic Feed** | `https://newclinicfeed.com/mcp` | `https://newclinicfeed.com/mcp/server.json` | CMS NPPES NPI-2 + NY State CON | 50 U.S. States |
-| **Seasonal Hire Feed** | `https://seasonalhirefeed.com/mcp` | `https://seasonalhirefeed.com/mcp/server.json` | U.S. DOL FLAG H-2A & H-2B (direct employers) | 47 U.S. States |
-| **Care Facility Feed** | `https://carefacilityfeed.com/mcp` | `https://carefacilityfeed.com/mcp/server.json` | CMS + 14 State Assisted-Living & Care Portals | 40 U.S. States |
-| **Building Asset Feed** | `https://buildingassetfeed.com/mcp` | `https://buildingassetfeed.com/mcp/server.json` | EPA UST, NY DEC Spills, NYC DOB Elevators, TX TCEQ | 49 U.S. States |
-| **Site Plan Feed** | `https://siteplanfeed.com/mcp` | `https://siteplanfeed.com/mcp/server.json` | 42 Legistar Planning Boards + Austin/Chicago/Seattle Permits | 23 U.S. States |
-| **New Storefront Feed** | `https://newstorefrontfeed.com/mcp` | `https://newstorefrontfeed.com/mcp/server.json` | TX Comptroller + Major Metro Premises Licenses | 13 U.S. States |
-| **Operating Raise Feed** | `https://operatingraisefeed.com/mcp` | `https://operatingraisefeed.com/mcp/server.json` | SEC EDGAR Form D (operating companies; funds stripped) | 30 U.S. States |
+**Zero API key required** for public search, territory coverage, and proof-record lookup tools. Operated by **Pleasant Products LLC** (`1500 N Grant St #11412, Denver, CO 80203`).
 
 ---
 
-## Tools Exposed by Every Endpoint
+## Architecture & Implementation
 
-1. `list_recent_filings` — List the newest normalized filings filtered by 2-letter U.S. state code and/or category (returns 3 unmasked proof records + masked preview summaries).
-2. `search_filings` — Search recent commercial public-record filings by keyword (`query`), optionally narrowed by `state`.
-3. `get_coverage_summary` — Live filing counts by U.S. state, phone coverage percentage, top categories, official public sources, and pricing plans.
+This repository contains the complete, MIT-licensed stdio MCP bridge implementation:
+
+- **`server.py`** — Zero-dependency Python 3.10+ stdio JSON-RPC 2.0 MCP server (`stdin`/`stdout`) forwarding `initialize`, `tools/list`, `tools/call`, and `ping` to the configured Pleasant Feeds Streamable HTTP MCP endpoint (`PLEASANT_MCP_URL`, defaulting to `https://newclinicfeed.com/mcp`).
+- **`Dockerfile`** — Ready-to-run `python:3.12-slim` container image running `python3 /app/server.py` over stdio.
+- **`glama.json`** — Glama directory maintainer manifest.
+- **`examples/query_mcp.py`** — Standalone Python CLI helper for querying any vertical directly.
 
 ---
 
-## Quick Start
+## Quick Start (Run Locally from Source or Docker)
 
-### 1. Claude Desktop / Cursor / Windsurf (`mcpServers` config)
+### 1. Run with Python (Zero Dependencies)
 
-Copy [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json) or add any endpoint directly:
+```bash
+git clone https://github.com/pleasantproducts/pleasant-feeds-mcp.git
+cd pleasant-feeds-mcp
+PLEASANT_MCP_URL=https://newclinicfeed.com/mcp python3 server.py
+```
+
+### 2. Run with Docker
+
+```bash
+docker build -t pleasant-feeds-mcp .
+docker run -i --rm -e PLEASANT_MCP_URL=https://newclinicfeed.com/mcp pleasant-feeds-mcp
+```
+
+### 3. Configure in Claude Desktop / Cursor (`stdio` or Streamable HTTP)
+
+**Option A — Local `stdio` server (`server.py`):**
+
+```json
+{
+  "mcpServers": {
+    "pleasant-feeds": {
+      "command": "python3",
+      "args": ["/path/to/pleasant-feeds-mcp/server.py"],
+      "env": {
+        "PLEASANT_MCP_URL": "https://newclinicfeed.com/mcp"
+      }
+    }
+  }
+}
+```
+
+**Option B — Direct Remote Streamable HTTP (no local runtime):**
 
 ```json
 {
   "mcpServers": {
     "new-clinic-feed": {
       "url": "https://newclinicfeed.com/mcp"
-    },
-    "seasonal-hire-feed": {
-      "url": "https://seasonalhirefeed.com/mcp"
-    },
-    "building-asset-feed": {
-      "url": "https://buildingassetfeed.com/mcp"
     }
   }
 }
 ```
 
-### 2. Direct JSON-RPC 2.0 (`curl`)
+---
 
-```bash
-curl -s https://seasonalhirefeed.com/mcp \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 1,
-    "method": "tools/call",
-    "params": {
-      "name": "list_recent_filings",
-      "arguments": {"state": "TX", "limit": 5}
-    }
-  }'
-```
+## Supported Verticals (`PLEASANT_MCP_URL` Targets)
 
-### 3. Zero-Dependency Python Example
-
-```bash
-python3 examples/query_mcp.py seasonalhirefeed TX
-python3 examples/query_mcp.py newclinicfeed CA dental
-```
+| Vertical | Endpoint URL | Public Sources | Live Coverage |
+|---|---|---|---|
+| **New Clinic Feed** | `https://newclinicfeed.com/mcp` | CMS NPPES NPI-2, PECOS, CLIA, NY/CA/CT State Portals | 40+ U.S. States |
+| **Seasonal Hire Feed** | `https://seasonalhirefeed.com/mcp` | U.S. DOL FLAG H-2A/H-2B, FMCSA Census, DOL Debarment | 50 U.S. States |
+| **Care Facility Feed** | `https://carefacilityfeed.com/mcp` | CMS Care Compare, PBJ, HCRIS, PECOS + State ALF Portals | 47 U.S. States |
+| **Building Asset Feed** | `https://buildingassetfeed.com/mcp` | EPA UST/LUST, NY DEC Spills, NYC DOB Elevators, TX TCEQ | 50 U.S. States |
+| **Site Plan Feed** | `https://siteplanfeed.com/mcp` | Municipal Legistar Planning Boards + EPA ICIS-NPDES NOIs | 31 U.S. States |
+| **New Storefront Feed** | `https://newstorefrontfeed.com/mcp` | TX Comptroller + Municipal Commercial Buildout Permits | 10 Active Metros |
+| **Operating Raise Feed** | `https://operatingraisefeed.com/mcp` | SEC EDGAR Form D (operating companies; pooled funds stripped) | 22+ U.S. States |
 
 ---
 
-## Automations, API & No-Code Connectors
+## Tools Exposed by `server.py`
+
+1. `list_recent_filings` — List the newest normalized filings filtered by 2-letter U.S. state code and/or category.
+2. `search_filings` — Full-text search across entity names, locations, categories, and filing summaries.
+3. `get_coverage_stats` — Live state/category counts and freshness timestamps.
+
+---
+
+## Automations & Ecosystem
 
 - **OpenAPI 3.1 Specs:** `https://<domain>/openapi-public.json`
 - **n8n Community Node:** [`n8n-nodes-pleasant-feeds`](https://www.npmjs.com/package/n8n-nodes-pleasant-feeds)
 - **Apify Store Actor:** [`llfeed/pleasant-public-record-feeds`](https://apify.com/llfeed/pleasant-public-record-feeds)
-- **Zapier Integration:** Available on every `/mcp-setup` page (`https://newclinicfeed.com/mcp-setup`)
+- **Open Benchmark Datasets:** [Hugging Face (`PleasantProducts`)](https://huggingface.co/PleasantProducts) · [Kaggle (`pleasantproducts`)](https://www.kaggle.com/pleasantproducts)
 
-## Data Provenance & License
+## License
 
-All records originate from official U.S. federal, state, and municipal commercial public registries. Code examples in this repository are MIT-licensed by Pleasant Products LLC.
+The entire repository — including the `server.py` stdio MCP server implementation, `Dockerfile`, and example scripts — is **MIT-licensed** by Pleasant Products LLC (see [`LICENSE`](./LICENSE)). All underlying records originate from official U.S. federal, state, and municipal commercial public registries.
