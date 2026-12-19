@@ -1,5 +1,7 @@
 # Pleasant Feeds MCP Server (`pleasant-feeds-mcp`)
 
+[![pleasant-feeds-mcp MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/pleasantproducts/pleasant-feeds-mcp/badges/card.svg)](https://glama.ai/mcp/servers/pleasantproducts/pleasant-feeds-mcp)
+
 Standalone, zero-dependency Python **Model Context Protocol (MCP) server** (`server.py`) and Docker container (`Dockerfile`) for querying and filtering normalized U.S. public-record commercial filings across 7 regulatory verticals.
 
 Runs locally over `stdio` (`stdin`/`stdout`) in Claude Desktop, Cursor, Windsurf, Cline, Zed, or Docker — **no API key required** for public zero-PII CSV samples and live coverage lookup (optional `PLEASANT_API_KEY` unlocks full authenticated REST API queries). Operated by **Pleasant Products LLC** (`1500 N Grant St #11412, Denver, CO 80203`).
